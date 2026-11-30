@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Puneet Singh — Computer Science &amp; Full-Stack Portfolio</title>
+  <meta name="description" content="Personal portfolio of Puneet Singh, Computer Science undergraduate at PES College of Engineering, Mandya. Projects in Python, FastAPI, JavaScript, and AI/ML.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@300&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body id="top">
+  <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-mark" href="#top" aria-label="Puneet Singh home">
+        <svg class="brand-emblem" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect x="1.5" y="1.5" width="33" height="33" rx="9" fill="#111111" stroke="#111111" stroke-width="1.5"></rect>
+          <path d="M8.5 23.5L7.5 13L13.5 17.5L18 10.5L22.5 17.5L28.5 13L27.5 23.5H8.5Z" fill="#D1FF00" stroke="#D1FF00" stroke-width="1.2" stroke-linejoin="round"></path>
+          <rect x="8.5" y="25.5" width="19" height="2.2" rx="1.1" fill="#F5F5F0"></rect>
+        </svg>
+        <span>Puneet Singh</span>
+      </a>
+
+      <button
+        type="button"
+        id="menu-toggle"
+        class="menu-toggle label-text"
+        aria-expanded="false"
+        aria-controls="primary-nav"
+      >
+        Menu
+      </button>
+
+      <nav id="primary-nav" class="primary-nav nav-text" aria-label="Primary navigation">
+        <a class="kinetic-link" href="#projects">Projects</a>
+        <a class="kinetic-link" href="#experience">Experience</a>
+        <a class="kinetic-link" href="#skills">Skills</a>
+        <a class="kinetic-link" href="#education">Education</a>
+        <a class="kinetic-link" href="#showcase">Showcase</a>
+        <a class="kinetic-link" href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- 0. Full-Page Edge-to-Edge Liquid Blueprint Reveal Stage (100vw x 100svh) -->
+    <section id="intro-stage" class="intro-stage-section" aria-label="Interactive blueprint reveal">
+      <svg class="liquid-mask-defs" aria-hidden="true">
+        <defs>
+          <filter id="liquid-goo" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="24" result="blur"></feGaussianBlur>
+            <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -10" result="goo"></feColorMatrix>
+          </filter>
+          <mask id="liquid-reveal-mask" maskUnits="userSpaceOnUse">
+            <rect width="100%" height="100%" fill="black"></rect>
+            <g id="liquid-blobs" filter="url(#liquid-goo)">
+              <circle class="liquid-blob" cx="-300" cy="-300" r="0" fill="white"></circle>
+              <circle class="liquid-blob" cx="-300" cy="-300" r="0" fill="white"></circle>
+              <circle class="liquid-blob" cx="-300" cy="-300" r="0" fill="white"></circle>
+              <circle class="liquid-blob" cx="-300" cy="-300" r="0" fill="white"></circle>
+              <circle class="liquid-blob" cx="-300" cy="-300" r="0" fill="white"></circle>
+              <circle class="liquid-blob" cx="-300" cy="-300" r="0" fill="white"></circle>
+              <circle class="liquid-blob" cx="-300" cy="-300" r="0" fill="white"></circle>
+            </g>
+          </mask>
+        </defs>
+      </svg>
+
+      <div id="intro-blueprint-card" class="intro-blueprint-card" tabindex="0" aria-label="Interactive portfolio blueprint card. Move cursor or drag to reveal engineering details through a liquid lens, then scroll down for the main portfolio.">
+        <!-- Base Dark Editorial Layer -->
+        <div class="intro-top-bar">
+          <span class="hero-badge label-text">Puneet Singh · B.E. CSBS</span>
+          <span class="label-text" style="color: var(--dark-muted);">Mandya, Karnataka · Move Cursor to Reveal Blueprint</span>
+        </div>
+
+        <div class="intro-center">
+          <span class="intro-monogram-giant" aria-hidden="true">PS</span>
+          <svg class="intro-signature-giant" viewBox="0 0 300 60" fill="none" aria-hidden="true">
+            <path
+              d="M8 46 C 46 10, 78 10, 100 32 C 122 54, 162 8, 200 30 C 228 45, 258 24, 292 18"
+              stroke="#D1FF00"
+              stroke-width="3"
+              stroke-linecap="round"
+            ></path>
+          </svg>
+          <span class="intro-tagline label-text">Minimal Words · Maximum Work · PES College of Engineering</span>
+        </div>
+
+        <div class="intro-bottom-bar">
+          <span class="label-text" style="color: var(--dark-muted);">Systems · Backend APIs · Full-Stack · AI/ML</span>
+          <a href="#hero-section" class="intro-scroll-cue label-text">Scroll to Portfolio ↓</a>
+        </div>
+
+        <!-- Hidden Full-Viewport Neon-Lime Blueprint Layer -->
+        <div class="intro-reveal-layer" aria-hidden="true">
+          <svg class="intro-blueprint-svg" viewBox="0 0 1280 720" fill="none">
+            <circle cx="640" cy="360" r="260" stroke="#111111" stroke-width="1.2" stroke-dasharray="6 8"></circle>
+            <circle cx="640" cy="360" r="170" stroke="#111111" stroke-width="1"></circle>
+            <ellipse cx="640" cy="360" rx="460" ry="130" transform="rotate(-14 640 360)" stroke="#111111" stroke-width="1.4"></ellipse>
+            <ellipse cx="640" cy="360" rx="420" ry="110" transform="rotate(18 640 360)" stroke="#111111" stroke-width="1.1"></ellipse>
+            <line x1="80" y1="360" x2="1200" y2="360" stroke="#111111" stroke-width="0.8" stroke-dasharray="4 6"></line>
+            <line x1="640" y1="40" x2="640" y2="680" stroke="#111111" stroke-width="0.8" stroke-dasharray="4 6"></line>
+          </svg>
+
+          <div class="intro-top-bar">
+            <span class="hero-badge label-text">ENGINEERING BLUEPRINT · 2024–PRESENT</span>
+            <span class="label-text">CGPA 9.35 / 10 · 200+ C++ DSA · 90+ DAY STREAK</span>
+          </div>
+
+          <div class="intro-center">
+            <span class="intro-monogram-giant">PS</span>
+            <div class="intro-blueprint-specs label-text">
+              <span class="intro-spec-chip">Python · FastAPI · C++ · TypeScript</span>
+              <span class="intro-spec-chip">RescueBite · OrbitGuard · Recommender AI</span>
+              <span class="intro-spec-chip">Scaler Hackathon 2025 Domain Winner</span>
+            </div>
+            <span class="intro-tagline label-text">Built with Intent &amp; Meaning · Seeking Software Engineering Internships</span>
+          </div>
+
+          <div class="intro-bottom-bar">
+            <span class="label-text">E-Cell PESCE · PESACT · GitHub / Puneet-S16</span>
+            <span class="intro-scroll-cue label-text">Scroll to Enter ↓</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. Hero Section — Asymmetric 1:2 Split + Interactive Spotlight Reveal & Scroll 3D -->
+    <section id="hero-section" class="editorial-band hero-section" aria-labelledby="hero-heading">
+      <svg class="track-lines animate-lines" viewBox="0 0 1440 720" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M-80 620 C 260 540, 420 140, 860 180 C 1180 210, 1280 50, 1520 90"></path>
+        <path d="M-40 460 C 310 380, 620 680, 1020 420 C 1220 290, 1340 340, 1500 260"></path>
+      </svg>
+
+      <div id="hero-stage" class="container hero-stage">
+        <div class="hero-grid">
+          <!-- Left Third: Interactive 3D Plate with Cursor Reveal Mask -->
+          <div class="hero-visual-wrap">
+            <aside id="hero-plate" class="hero-visual" aria-label="Interactive identity card">
+              <div class="hero-visual-top">
+                <span class="hero-badge label-text">CSBS · 2024–Present</span>
+                <span class="label-text" style="color: var(--dark-muted);">Mandya, IN</span>
+              </div>
+
+              <div class="hero-monogram-wrap">
+                <span class="hero-monogram" aria-hidden="true">PS</span>
+                <svg class="hero-signature" viewBox="0 0 220 44" fill="none" aria-hidden="true">
+                  <path
+                    d="M6 34 C 34 8, 56 8, 72 24 C 88 40, 118 6, 146 22 C 166 33, 188 18, 214 14"
+                    stroke="#D1FF00"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                  ></path>
+                </svg>
+              </div>
+
+              <div class="hero-visual-meta label-text">
+                <strong>Minimal words. Maximum work.</strong>
+                <span>PES College of Engineering</span>
+              </div>
+
+              <!-- Neon-Lime Blueprint Layer revealed inside cursor spotlight mask -->
+              <div class="hero-reveal-layer" aria-hidden="true">
+                <svg class="hero-reveal-grid" viewBox="0 0 360 440" fill="none">
+                  <circle cx="180" cy="210" r="140" stroke="#111111" stroke-width="1" stroke-dasharray="4 6"></circle>
+                  <ellipse cx="180" cy="210" rx="165" ry="62" transform="rotate(-24 180 210)" stroke="#111111" stroke-width="1.25"></ellipse>
+                  <ellipse cx="180" cy="210" rx="150" ry="48" transform="rotate(28 180 210)" stroke="#111111" stroke-width="1"></ellipse>
+                </svg>
+                <div class="hero-visual-top">
+                  <span class="hero-badge label-text">SYSTEMS · AI · FULL-STACK</span>
+                  <span class="label-text">9.35 CGPA</span>
+                </div>
+                <div class="hero-monogram-wrap">
+                  <span class="hero-monogram">PS</span>
+                  <span class="label-text">PYTHON · FASTAPI · C++ · JS</span>
+                </div>
+                <div class="hero-visual-meta label-text">
+                  <strong>200+ C++ DSA · 90+ Day Streak</strong>
+                  <span>Scaler Hackathon Domain Winner</span>
+                </div>
+              </div>
+            </aside>
+            <span class="hero-interact-hint label-text">Move cursor over card to reveal blueprint layer</span>
+          </div>
+
+          <!-- Right Two-Thirds: Typography & Primary Actions -->
+          <div class="hero-content">
+            <span class="hero-eyebrow label-text">Seeking Software Engineering Internships</span>
+            <h1 id="hero-heading" class="hero-display">
+              <span class="lime-wipe is-revealed"><span class="lime-wipe-inner">Puneet Singh</span></span>
+            </h1>
+            <p class="body-text hero-summary">
+              Computer Science undergraduate building systems with intent and meaning.
+              Focused on data structures and algorithms, backend APIs, and full-stack web
+              development in Python, FastAPI, C++, and JavaScript.
+            </p>
+
+            <div class="hero-actions">
+              <a class="btn-primary" href="#projects">
+                <span>View Projects</span>
+                <svg class="btn-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M3 8H13M13 8L8.5 3.5M13 8L8.5 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+              </a>
+              <a class="btn-outline" href="https://github.com/Puneet-S16" target="_blank" rel="noopener noreferrer">
+                <span>GitHub Profile</span>
+                <svg class="btn-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4.5 11.5L11.5 4.5M11.5 4.5H6M11.5 4.5V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+              </a>
+            </div>
+
+            <div class="hero-meta-strip">
+              <div class="hero-stat">
+                <span class="hero-stat-value">9.35</span>
+                <span class="label-text muted">CGPA / 10</span>
+              </div>
+              <div class="hero-stat">
+                <span class="hero-stat-value">200+</span>
+                <span class="label-text muted">C++ DSA Problems</span>
+              </div>
+              <div class="hero-stat">
+                <span class="hero-stat-value">90+</span>
+                <span class="label-text muted">Day Solving Streak</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Scroll-Driven Kinetic Interlude: Opposite Marquees + SVG Signature Draw -->
+    <section id="kinetic-band" class="kinetic-band" aria-label="Engineering philosophy">
+      <svg class="kinetic-contours" viewBox="0 0 1440 600" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M-40 140 C 300 20, 620 340, 1020 180 C 1260 80, 1380 220, 1500 140"></path>
+        <path d="M-60 440 C 340 300, 680 560, 1080 390 C 1280 310, 1380 420, 1520 350"></path>
+      </svg>
+
+      <div class="marquee-stage" aria-hidden="true">
+        <div id="marquee-left" class="marquee-row">
+          <span class="marquee-item">Minimal Words</span>
+          <span class="marquee-item is-lime">Maximum Work</span>
+          <span class="marquee-item">FastAPI &amp; Python</span>
+          <span class="marquee-item is-lime">Full-Stack Systems</span>
+          <span class="marquee-item">Minimal Words</span>
+          <span class="marquee-item is-lime">Maximum Work</span>
+        </div>
+        <div id="marquee-right" class="marquee-row">
+          <span class="marquee-item is-lime">RescueBite</span>
+          <span class="marquee-item">OrbitGuard</span>
+          <span class="marquee-item is-lime">Conversational AI</span>
+          <span class="marquee-item">200+ C++ DSA</span>
+          <span class="marquee-item is-lime">RescueBite</span>
+          <span class="marquee-item">OrbitGuard</span>
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="signature-stage">
+          <div class="signature-card">
+            <span class="label-text" style="color: var(--dark-muted);">Scroll-Drawn Mark</span>
+            <svg class="scroll-signature-svg" viewBox="0 0 220 90" aria-hidden="true">
+              <path
+                id="scroll-signature-path"
+                class="scroll-signature-path"
+                d="M54 78 L78 14 C82 6, 118 6, 124 22 C130 38, 96 50, 68 46 C94 42, 146 28, 158 38 C168 46, 132 62, 154 68 C172 72, 194 52, 208 42 M30 74 L188 54"
+              ></path>
+            </svg>
+            <span class="label-text" style="color: var(--action);">Puneet Singh · CSBS</span>
+          </div>
+
+          <div>
+            <h2 class="manifesto-heading">
+              <span class="lime-wipe"><span class="lime-wipe-inner">BUILDING SYSTEMS</span></span><br>
+              <span class="lime-wipe"><span class="lime-wipe-inner">WITH <span class="accent">INTENT</span> AND</span></span><br>
+              <span class="lime-wipe"><span class="lime-wipe-inner"><span class="accent">MEANING.</span></span></span>
+            </h2>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Projects Gallery — Dark Immersive Surface with 3D Tilt Cards -->
+    <section id="projects" class="section-dark" aria-labelledby="projects-heading">
+      <div class="container">
+        <div class="section-header-split">
+          <div>
+            <span class="label-text section-kicker">01 / Completed Work</span>
+            <h2 id="projects-heading" class="section-display">
+              <span class="lime-wipe"><span class="lime-wipe-inner">Projects</span></span>
+            </h2>
+          </div>
+          <p class="body-text section-intro">
+            Three completed full-stack and AI projects from my resume and GitHub.
+            Move across any card for 3D depth or click to inspect desktop and mobile views.
+          </p>
+        </div>
+
+        <div class="gallery-grid">
+          <button type="button" class="project-card" data-project="rescuebite">
+            <div class="project-media-frame">
+              <img
+                src="./assets/images/rescuebite-desktop-home.webp"
+                alt="RescueBite live desktop landing page showing surplus food donation actions and impact metrics."
+                width="1200"
+                height="750"
+                loading="eager"
+              >
+            </div>
+            <div class="project-card-body">
+              <span class="project-source-tag label-text">4 Live Screenshots</span>
+              <p class="body-text project-summary">
+                Full-stack food rescue platform with priority-based donor-to-volunteer matching and hunger zone tracking.
+              </p>
+              <div class="project-tags">
+                <span class="project-tag label-text">Python</span>
+                <span class="project-tag label-text">FastAPI</span>
+                <span class="project-tag label-text">React</span>
+                <span class="project-tag label-text">Leaflet</span>
+              </div>
+            </div>
+            <div class="project-card-footer">
+              <span class="label-text project-inspect-hint">Inspect Views ↗</span>
+              <div class="project-label-pair">
+                <span class="label-text project-name">RescueBite</span>
+                <span class="label-text project-year">2024–25</span>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" class="project-card" data-project="orbitguard">
+            <div class="project-media-frame">
+              <img
+                src="./assets/images/orbitguard-desktop.webp"
+                alt="OrbitGuard desktop UI preview showing 3D Earth satellite trajectories and collision risk panel."
+                width="1200"
+                height="669"
+                loading="lazy"
+              >
+            </div>
+            <div class="project-card-body">
+              <span class="project-source-tag label-text">UI Preview · 2 Views</span>
+              <p class="body-text project-summary">
+                Real-time satellite collision prediction using Celestrak TLE data, 24-hour backend APIs, and 3D Earth visualization.
+              </p>
+              <div class="project-tags">
+                <span class="project-tag label-text">Python</span>
+                <span class="project-tag label-text">FastAPI</span>
+                <span class="project-tag label-text">CesiumJS</span>
+                <span class="project-tag label-text">React</span>
+              </div>
+            </div>
+            <div class="project-card-footer">
+              <span class="label-text project-inspect-hint">Inspect Views ↗</span>
+              <div class="project-label-pair">
+                <span class="label-text project-name">OrbitGuard</span>
+                <span class="label-text project-year">2024–25</span>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" class="project-card" data-project="recommender">
+            <div class="project-media-frame">
+              <img
+                src="./assets/images/recommender-desktop.webp"
+                alt="Conversational Recommender System desktop UI preview showing hybrid search sidebar and AI product chat."
+                width="1200"
+                height="669"
+                loading="lazy"
+              >
+            </div>
+            <div class="project-card-body">
+              <span class="project-source-tag label-text">UI Preview · 2 Views</span>
+              <p class="body-text project-summary">
+                AI e-commerce recommender combining collaborative filtering, FAISS retrieval, XGBoost re-ranking, and Ollama chat.
+              </p>
+              <div class="project-tags">
+                <span class="project-tag label-text">Python</span>
+                <span class="project-tag label-text">FastAPI</span>
+                <span class="project-tag label-text">Streamlit</span>
+                <span class="project-tag label-text">FAISS</span>
+              </div>
+            </div>
+            <div class="project-card-footer">
+              <span class="label-text project-inspect-hint">Inspect Views ↗</span>
+              <div class="project-label-pair">
+                <span class="label-text project-name">Conversational Recommender</span>
+                <span class="label-text project-year">2025</span>
+              </div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Experience & Achievements — 3D Depth Parallax Cards -->
+    <section id="experience" class="editorial-band editorial-section" aria-labelledby="experience-heading">
+      <svg class="track-lines animate-lines" viewBox="0 0 1440 600" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M-60 120 C 320 40, 540 520, 980 460 C 1220 420, 1340 240, 1520 280"></path>
+      </svg>
+
+      <div class="container">
+        <div class="split-section">
+          <div class="split-sidebar">
+            <span class="section-tag-light label-text">02 / Track Record</span>
+            <h2 id="experience-heading" class="section-display">
+              <span class="lime-wipe"><span class="lime-wipe-inner">Experience &amp; Honors</span></span>
+            </h2>
+            <p class="body-text muted">
+              Campus roles in outreach and visual design alongside hackathon and department awards.
+            </p>
+          </div>
+
+          <div class="split-main">
+            <div class="parallax-cards-grid">
+              <article class="parallax-card" data-parallax-speed="-0.65">
+                <div class="parallax-card-head">
+                  <div>
+                    <h3 class="entry-title">Outreach &amp; PR Member</h3>
+                    <p class="body-text entry-org">E-Cell PESCE</p>
+                  </div>
+                  <span class="entry-date label-text">Jul 2025 – Present</span>
+                </div>
+                <ul class="entry-points body-text">
+                  <li>Promoted E-Cell initiatives through social media and outreach activities to increase engagement and visibility.</li>
+                  <li>Collaborated with team members to manage communication and support event promotions.</li>
+                </ul>
+              </article>
+
+              <article class="parallax-card is-offset" data-parallax-speed="0.85">
+                <div class="parallax-card-head">
+                  <div>
+                    <h3 class="entry-title">Graphic Designer</h3>
+                    <p class="body-text entry-org">PESACT</p>
+                  </div>
+                  <span class="entry-date label-text">Oct 2024 – Dec 2025</span>
+                </div>
+                <ul class="entry-points body-text">
+                  <li>Designed posters, social media creatives, and branding materials for events and campaigns.</li>
+                  <li>Contributed to enhancing visual identity and audience engagement through creative design.</li>
+                </ul>
+              </article>
+
+              <article class="parallax-card" data-parallax-speed="-0.55">
+                <div class="parallax-card-head">
+                  <div>
+                    <h3 class="entry-title">Domain Winner — National Level Scaler Hackathon</h3>
+                    <p class="body-text entry-org">Scaler Hackathon</p>
+                  </div>
+                  <span class="entry-date label-text">2025</span>
+                </div>
+                <ul class="entry-points body-text">
+                  <li>Built an ambulance prioritization system for faster emergency response.</li>
+                </ul>
+              </article>
+
+              <article class="parallax-card is-offset" data-parallax-speed="0.75">
+                <div class="parallax-card-head">
+                  <div>
+                    <h3 class="entry-title">1st Place — Logo Design &amp; Slide Showdown</h3>
+                    <p class="body-text entry-org">CSBS Department, PESCE Mandya</p>
+                  </div>
+                  <span class="entry-date label-text">Award</span>
+                </div>
+                <ul class="entry-points body-text">
+                  <li>Recognized for creative and department-aligned visual design.</li>
+                </ul>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Skills & Algorithmic Problem Solving -->
+    <section id="skills" class="editorial-band editorial-section" aria-labelledby="skills-heading">
+      <div class="container">
+        <div class="split-section">
+          <div class="split-sidebar">
+            <span class="section-tag-light label-text">03 / Capabilities</span>
+            <h2 id="skills-heading" class="section-display">
+              <span class="lime-wipe"><span class="lime-wipe-inner">Technical Stack</span></span>
+            </h2>
+            <p class="body-text muted">
+              Combined languages, frameworks, databases, and core CS fundamentals from my resume and GitHub profile.
+            </p>
+          </div>
+
+          <div class="split-main">
+            <div class="skills-grid">
+              <div class="skill-group" data-parallax-speed="-0.35">
+                <h3 class="label-text skill-group-title">Languages</h3>
+                <div class="skill-pills">
+                  <span class="skill-pill label-text">Python</span>
+                  <span class="skill-pill label-text">JavaScript</span>
+                  <span class="skill-pill label-text">TypeScript</span>
+                  <span class="skill-pill label-text">C</span>
+                  <span class="skill-pill label-text">C++</span>
+                  <span class="skill-pill label-text">Java</span>
+                  <span class="skill-pill label-text">SQL</span>
+                  <span class="skill-pill label-text">HTML5</span>
+                  <span class="skill-pill label-text">CSS3</span>
+                </div>
+              </div>
+
+              <div class="skill-group" data-parallax-speed="0.45">
+                <h3 class="label-text skill-group-title">Frameworks &amp; Tools</h3>
+                <div class="skill-pills">
+                  <span class="skill-pill label-text">FastAPI</span>
+                  <span class="skill-pill label-text">Git &amp; GitHub</span>
+                  <span class="skill-pill label-text">Figma</span>
+                  <span class="skill-pill label-text">VS Code</span>
+                  <span class="skill-pill label-text">LLMs (Claude, Gemini)</span>
+                </div>
+              </div>
+
+              <div class="skill-group" data-parallax-speed="-0.3">
+                <h3 class="label-text skill-group-title">Databases</h3>
+                <div class="skill-pills">
+                  <span class="skill-pill label-text">MySQL</span>
+                  <span class="skill-pill label-text">SQLite</span>
+                </div>
+              </div>
+
+              <div class="skill-group" data-parallax-speed="0.4">
+                <h3 class="label-text skill-group-title">Concepts &amp; Soft Skills</h3>
+                <div class="skill-pills">
+                  <span class="skill-pill label-text">DSA</span>
+                  <span class="skill-pill label-text">OOPs</span>
+                  <span class="skill-pill label-text">Operating Systems</span>
+                  <span class="skill-pill label-text">System Design</span>
+                  <span class="skill-pill label-text">Research</span>
+                  <span class="skill-pill label-text">Teamwork</span>
+                  <span class="skill-pill label-text">Communication</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="dsa-callout">
+              <div class="dsa-callout-text">
+                <span class="label-text">Algorithmic Problem Solving</span>
+                <p class="body-text">
+                  200+ problems solved in C++ with a 90+ day consistent solving streak focused on core DSA patterns.
+                </p>
+              </div>
+              <a class="btn-primary" href="https://leetcode.com/u/Puneet1569/" target="_blank" rel="noopener noreferrer">
+                <span>LeetCode Profile</span>
+                <svg class="btn-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4.5 11.5L11.5 4.5M11.5 4.5H6M11.5 4.5V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Education & Certifications -->
+    <section id="education" class="editorial-band editorial-section" aria-labelledby="education-heading">
+      <div class="container">
+        <div class="split-section">
+          <div class="split-sidebar">
+            <span class="section-tag-light label-text">04 / Foundation</span>
+            <h2 id="education-heading" class="section-display">
+              <span class="lime-wipe"><span class="lime-wipe-inner">Education</span></span>
+            </h2>
+            <p class="body-text muted">
+              Academic background and verified coursework in data structures, operating systems, and C++.
+            </p>
+          </div>
+
+          <div class="split-main">
+            <div class="entry-list">
+              <article class="entry-row">
+                <div>
+                  <h3 class="entry-title">PES College of Engineering, Mandya</h3>
+                  <p class="body-text entry-org">B.E. — Computer Science &amp; Business Systems · CGPA: 9.35 / 10</p>
+                </div>
+                <span class="entry-date label-text">2024 – Present</span>
+              </article>
+
+              <article class="entry-row">
+                <div>
+                  <h3 class="entry-title">Army Public School, R.K. Puram, Hyderabad</h3>
+                  <p class="body-text entry-org">Senior Secondary Education — 96.2% (2023) · Secondary Education — 95% (2021)</p>
+                </div>
+                <span class="entry-date label-text">2021 – 2023</span>
+              </article>
+            </div>
+
+            <div>
+              <h3 class="label-text muted" style="margin: 0 0 1rem;">Certifications</h3>
+              <ul class="cert-list body-text">
+                <li class="cert-item">
+                  <span>Data Structures in C</span>
+                  <span class="label-text cert-issuer">University of Michigan (Coursera)</span>
+                </li>
+                <li class="cert-item">
+                  <span>Introduction to Operating Systems &amp; OS: Concurrency &amp; Persistence</span>
+                  <span class="label-text cert-issuer">Codio</span>
+                </li>
+                <li class="cert-item">
+                  <span>Fundamentals of Object-Oriented Programming (C++)</span>
+                  <span class="label-text cert-issuer">Packt</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. 3D Stacked Showcase Deck (Video 00:21 - 00:22) -->
+    <section id="showcase" class="deck-section" aria-labelledby="showcase-heading">
+      <div class="container">
+        <div class="deck-layout">
+          <div class="split-sidebar">
+            <span class="section-tag-light label-text">05 / 3D Interface Stack</span>
+            <h2 id="showcase-heading" class="section-display">
+              <span class="lime-wipe"><span class="lime-wipe-inner">Project Deck</span></span>
+            </h2>
+            <p class="body-text muted">
+              Cycle through the 3D deck of live RescueBite screens and project previews. Click the front card to open its full gallery.
+            </p>
+            <div class="deck-controls">
+              <button type="button" id="deck-prev" class="btn-outline" aria-label="Previous card">← Prev</button>
+              <button type="button" id="deck-next" class="btn-primary" aria-label="Next card">Next →</button>
+              <div class="deck-dots" role="tablist" aria-label="Choose showcase card">
+                <button type="button" class="deck-dot" role="tab" aria-label="RescueBite Home" aria-selected="true"></button>
+                <button type="button" class="deck-dot" role="tab" aria-label="RescueBite Donate Form" aria-selected="false"></button>
+                <button type="button" class="deck-dot" role="tab" aria-label="OrbitGuard Preview" aria-selected="false"></button>
+                <button type="button" class="deck-dot" role="tab" aria-label="Recommender Preview" aria-selected="false"></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="deck-stage" aria-live="polite">
+            <div class="deck-card" data-pos="0" data-open-project="rescuebite">
+              <div class="deck-card-img">
+                <img src="./assets/images/rescuebite-desktop-home.webp" alt="RescueBite live landing page">
+              </div>
+              <div class="deck-card-meta">
+                <span class="label-text">RescueBite · Live Home</span>
+                <span class="label-text" style="color: var(--action);">01 / 04</span>
+              </div>
+            </div>
+
+            <div class="deck-card" data-pos="1" data-open-project="rescuebite">
+              <div class="deck-card-img">
+                <img src="./assets/images/rescuebite-desktop-donate.webp" alt="RescueBite live Donate Surplus Food form">
+              </div>
+              <div class="deck-card-meta">
+                <span class="label-text">RescueBite · Live Donate Form</span>
+                <span class="label-text" style="color: var(--action);">02 / 04</span>
+              </div>
+            </div>
+
+            <div class="deck-card" data-pos="2" data-open-project="orbitguard">
+              <div class="deck-card-img">
+                <img src="./assets/images/orbitguard-desktop.webp" alt="OrbitGuard 3D satellite collision prediction UI preview">
+              </div>
+              <div class="deck-card-meta">
+                <span class="label-text">OrbitGuard · 3D Orbit Preview</span>
+                <span class="label-text" style="color: var(--action);">03 / 04</span>
+              </div>
+            </div>
+
+            <div class="deck-card" data-pos="prev" data-open-project="recommender">
+              <div class="deck-card-img">
+                <img src="./assets/images/recommender-desktop.webp" alt="Conversational Recommender System dashboard UI preview">
+              </div>
+              <div class="deck-card-meta">
+                <span class="label-text">Recommender · AI Chat Preview</span>
+                <span class="label-text" style="color: var(--action);">04 / 04</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 8. Footer Panel — Sculpted Lime Frame + Crowned Knight Centerpiece -->
+  <footer id="contact" class="footer-frame">
+    <div class="footer-panel-wrap">
+      <!-- Sculpted upward dark arch matching reference image -->
+      <svg class="footer-arch-svg" viewBox="0 0 1440 56" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 56 L510 56 C575 56, 595 8, 645 8 L795 8 C845 8, 865 56, 930 56 L1440 56 L1440 58 L0 58 Z" fill="#1A1A1A"></path>
+      </svg>
+      <div class="footer-panel">
+
+      <!-- Drifting topographic contour lines -->
+      <svg class="footer-contours" viewBox="0 0 1440 820" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M-40 160 C 180 60, 340 310, 560 220 C 780 130, 960 320, 1220 200 C 1340 140, 1410 180, 1500 150"></path>
+        <path d="M-60 440 C 200 320, 420 620, 720 490 C 980 380, 1180 620, 1500 470"></path>
+        <path d="M120 760 C 320 600, 620 780, 880 640 C 1100 520, 1300 720, 1480 620"></path>
+      </svg>
+
+      <!-- Top-Center Signature + Split Two-Tone Display Headline -->
+      <div class="footer-hero-header">
+        <svg class="footer-signature-mark" viewBox="0 0 220 90" fill="none" aria-hidden="true">
+          <path
+            d="M54 78 L78 14 C82 6, 118 6, 124 22 C130 38, 96 50, 68 46 C94 42, 146 28, 158 38 C168 46, 132 62, 154 68 C172 72, 194 52, 208 42 M30 74 L188 54"
+            stroke="#D1FF00"
+            stroke-width="3.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="footer-sig-path"
+          ></path>
+        </svg>
+        <h2 class="footer-display-headline">
+          <span class="lime-wipe"><span class="lime-wipe-inner">ALWAYS <span class="accent">BUILDING</span></span></span><br>
+          <span class="lime-wipe"><span class="lime-wipe-inner">WITH <span class="accent">INTENT.</span></span></span>
+        </h2>
+      </div>
+
+      <!-- Three-Column Centerpiece: Left Pages | Center Crowned Knight | Right Channels -->
+      <div class="footer-centerpiece-grid">
+        <nav class="footer-col footer-col-left" aria-label="Footer pages">
+          <span class="label-text footer-col-kicker">Pages</span>
+          <ul class="footer-big-links">
+            <li><a class="kinetic-link" href="#top">Home</a></li>
+            <li><a class="kinetic-link" href="#projects">Projects</a></li>
+            <li><a class="kinetic-link" href="#experience">Experience</a></li>
+            <li><a class="kinetic-link" href="#skills">Skills</a></li>
+            <li><a class="kinetic-link" href="#education">Education</a></li>
+          </ul>
+          <a href="#showcase" class="footer-highlight-link kinetic-link label-text">Showcase</a>
+        </nav>
+
+        <div class="footer-knight-stage">
+          <img
+            src="./assets/images/knight-cutout.webp"
+            alt="Crowned armored knight centerpiece emblem for Puneet Singh's portfolio footer"
+            class="footer-knight-img"
+            width="680"
+            height="860"
+            loading="lazy"
+          >
+          <a class="btn-primary footer-cta-btn" href="mailto:spuneet16j@gmail.com">
+            <span class="kinetic-link">Get In Touch</span>
+            <svg class="btn-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4.5 11.5L11.5 4.5M11.5 4.5H6M11.5 4.5V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </a>
+        </div>
+
+        <nav class="footer-col footer-col-right" aria-label="Social channels">
+          <span class="label-text footer-col-kicker">Follow On</span>
+          <ul class="footer-big-links">
+            <li><a class="kinetic-link" href="https://github.com/Puneet-S16" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+            <li><a class="kinetic-link" href="https://www.linkedin.com/in/puneet-singh-b0088a335/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+            <li><a class="kinetic-link" href="https://leetcode.com/u/Puneet1569/" target="_blank" rel="noopener noreferrer">LeetCode</a></li>
+            <li><a class="kinetic-link" href="mailto:spuneet16j@gmail.com">Email</a></li>
+          </ul>
+        </nav>
+      </div>
+
+      <!-- Continuous Affiliation & Stack Marquee gliding BEHIND the knight -->
+      <div class="footer-behind-marquee" aria-label="Affiliations and core stack">
+        <div class="footer-marquee-track label-text">
+          <span class="footer-logo-word">PESCE MANDYA</span>
+          <span class="footer-logo-sep" aria-hidden="true">◆</span>
+          <span class="footer-logo-word">E-CELL PESCE</span>
+          <span class="footer-logo-sep" aria-hidden="true">◆</span>
+          <span class="footer-logo-word">PESACT</span>
+          <span class="footer-logo-sep" aria-hidden="true">◆</span>
+          <span class="footer-logo-word">PYTHON</span>
+          <span class="footer-logo-sep" aria-hidden="true">◆</span>
+          <span class="footer-logo-word">FASTAPI</span>
+          <span class="footer-logo-sep" aria-hidden="true">◆</span>
+          <span class="footer-logo-word">C++</span>
+          <span class="footer-logo-sep" aria-hidden="true">◆</span>
+          <span class="footer-logo-word">TYPESCRIPT</span>
+          <span class="footer-logo-sep" aria-hidden="true">◆</span>
+          <span class="footer-logo-word">GITHUB</span>
+          <span class="footer-logo-sep" aria-hidden="true">◆</span>
+          <span class="footer-logo-word" aria-hidden="true">PESCE MANDYA</span>
+          <span class="footer-logo-sep" aria-hidden="true">◆</span>
+          <span class="footer-logo-word" aria-hidden="true">E-CELL PESCE</span>
+          <span class="footer-logo-sep" aria-hidden="true">◆</span>
+          <span class="footer-logo-word" aria-hidden="true">PESACT</span>
+          <span class="footer-logo-sep" aria-hidden="true">◆</span>
+          <span class="footer-logo-word" aria-hidden="true">PYTHON</span>
+          <span class="footer-logo-sep" aria-hidden="true">◆</span>
+          <span class="footer-logo-word" aria-hidden="true">FASTAPI</span>
+          <span class="footer-logo-sep" aria-hidden="true">◆</span>
+          <span class="footer-logo-word" aria-hidden="true">C++</span>
+          <span class="footer-logo-sep" aria-hidden="true">◆</span>
+          <span class="footer-logo-word" aria-hidden="true">TYPESCRIPT</span>
+          <span class="footer-logo-sep" aria-hidden="true">◆</span>
+          <span class="footer-logo-word" aria-hidden="true">GITHUB</span>
+          <span class="footer-logo-sep" aria-hidden="true">◆</span>
+        </div>
+      </div>
+
+      <!-- Bottom Lime Chamfer Tabs -->
+      <div class="footer-corner-tabs label-text">
+        <div class="footer-corner-tab footer-corner-left">© 2026 Puneet Singh · All rights reserved</div>
+        <div class="footer-corner-tab footer-corner-right">Mandya, Karnataka · B.E. CSBS</div>
+      </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Accessible Project Screenshot Modal -->
+  <div id="project-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span id="modal-year" class="label-text modal-year"></span>
+          <h2 id="modal-title" class="section-display"></h2>
+        </div>
+        <button type="button" id="modal-close" class="modal-close label-text" aria-label="Close project viewer">
+          Close ✕
+        </button>
+      </div>
+
+      <div class="modal-stage">
+        <img id="modal-image" src="" alt="">
+        <p id="modal-caption" class="label-text modal-caption"></p>
+      </div>
+
+      <div id="modal-thumbs" class="modal-thumbs" role="group" aria-label="Project screenshots"></div>
+
+      <div class="modal-details">
+        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+          <p id="modal-summary" class="body-text"></p>
+          <p id="modal-note" class="label-text" style="color: var(--dark-muted);" hidden></p>
+          <div id="modal-stack" class="project-tags"></div>
+        </div>
+        <div id="modal-actions" class="modal-actions"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./script.js"></script>
+</body>
+</html>
