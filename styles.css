@@ -1340,6 +1340,277 @@ button {
   color: var(--muted-ink);
 }
 
+
+/* ==========================================================================
+   4b. Certifications — Fanned Arc Card Carousel (Google Labs style in DESIGN.md palette)
+   ========================================================================== */
+.cert-carousel-section {
+  position: relative;
+  padding-block: clamp(4.5rem, 8vw, var(--space-section));
+  border-bottom: 1px solid rgba(17, 17, 17, 0.1);
+  overflow: hidden;
+}
+
+.cert-bg-shapes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.cert-header-row {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: var(--space-gap);
+  align-items: end;
+  margin-bottom: clamp(2rem, 4vw, 3rem);
+}
+
+.cert-header-note {
+  max-width: 36rem;
+}
+
+.cert-stage-outer {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.cert-stage {
+  position: relative;
+  width: 100%;
+  height: 31rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  touch-action: pan-y;
+}
+
+.cert-arc-card {
+  position: absolute;
+  top: 1.25rem;
+  width: min(84vw, 23.5rem);
+  background-color: #FFFFFF;
+  color: var(--ink);
+  border: 1px solid rgba(17, 17, 17, 0.14);
+  border-radius: var(--radius-footer);
+  padding: 1rem 1rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  transform-origin: center bottom;
+  will-change: transform, opacity;
+  transition:
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 420ms ease,
+    border-color 220ms ease;
+  cursor: pointer;
+}
+
+.cert-arc-card[data-offset="0"] {
+  z-index: 5;
+  opacity: 1;
+  border-color: var(--ink);
+  transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  cursor: default;
+}
+
+.cert-arc-card[data-offset="-1"] {
+  z-index: 4;
+  opacity: 0.96;
+  transform: translate3d(-108%, 22px, 0) rotate(-5.5deg) scale(0.96);
+}
+
+.cert-arc-card[data-offset="1"] {
+  z-index: 4;
+  opacity: 0.96;
+  transform: translate3d(108%, 22px, 0) rotate(5.5deg) scale(0.96);
+}
+
+.cert-arc-card[data-offset="-2"] {
+  z-index: 3;
+  opacity: 0.72;
+  transform: translate3d(-212%, 72px, 0) rotate(-11deg) scale(0.91);
+}
+
+.cert-arc-card[data-offset="2"] {
+  z-index: 3;
+  opacity: 0.72;
+  transform: translate3d(212%, 72px, 0) rotate(11deg) scale(0.91);
+}
+
+.cert-arc-card[data-offset="hidden-left"] {
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(-300%, 130px, 0) rotate(-16deg) scale(0.85);
+}
+
+.cert-arc-card[data-offset="hidden-right"] {
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(300%, 130px, 0) rotate(16deg) scale(0.85);
+}
+
+.cert-arc-card[data-offset="-1"]:hover,
+.cert-arc-card[data-offset="1"]:hover {
+  border-color: var(--ink);
+}
+
+.cert-img-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid rgba(17, 17, 17, 0.12);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  background-color: var(--canvas);
+  aspect-ratio: 4 / 3;
+}
+
+.cert-img-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cert-arc-card[data-offset="0"] .cert-img-btn:hover img {
+  transform: scale(1.03);
+}
+
+.cert-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding-inline: 0.25rem;
+}
+
+.cert-card-meta {
+  color: var(--muted-ink);
+}
+
+.cert-card-title {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  margin: 0;
+  color: var(--ink);
+}
+
+.cert-card-desc {
+  color: var(--muted-ink);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.cert-verify-link {
+  margin-top: 0.35rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  width: fit-content;
+  color: var(--ink);
+  padding: 0.3rem 0.65rem;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--ink);
+  background-color: var(--action);
+  transition: opacity 160ms ease;
+}
+
+.cert-verify-link:hover {
+  opacity: 0.85;
+}
+
+.cert-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.cert-arrow-btn {
+  width: 2.85rem;
+  height: 2.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--ink);
+  background-color: var(--canvas);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 180ms ease, transform 160ms ease;
+}
+
+.cert-arrow-btn svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.cert-arrow-btn:hover {
+  background-color: var(--action);
+}
+
+.cert-arrow-btn:active {
+  transform: scale(0.95);
+}
+
+.cert-counter {
+  color: var(--ink);
+  min-width: 4.5rem;
+  text-align: center;
+}
+
+.cert-extra-note {
+  margin: 1.35rem 1.25rem 0;
+  color: var(--muted-ink);
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .cert-header-row {
+    grid-template-columns: 1fr;
+  }
+
+  .cert-stage {
+    height: 29.5rem;
+  }
+
+  .cert-arc-card[data-offset="-1"] {
+    transform: translate3d(-96%, 18px, 0) rotate(-4.5deg) scale(0.92);
+    opacity: 0.5;
+  }
+
+  .cert-arc-card[data-offset="1"] {
+    transform: translate3d(96%, 18px, 0) rotate(4.5deg) scale(0.92);
+    opacity: 0.5;
+  }
+
+  .cert-arc-card[data-offset="-2"],
+  .cert-arc-card[data-offset="2"] {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cert-arc-card {
+    transition: none !important;
+  }
+}
+
 /* ==========================================================================
    5. 3D Stacked Showcase Deck (Video 00:21 - 00:22)
    ========================================================================== */

@@ -413,6 +413,84 @@ function initPortfolio() {
   updateScrollEffects();
 
   /* ------------------------------------------------------------------------
+     5b. Certifications Fanned Arc Carousel (Click, Buttons, Touch Swipe, Zoom)
+     ------------------------------------------------------------------------ */
+  const certCards = Array.from(document.querySelectorAll('.cert-arc-card'));
+  const certPrev = document.getElementById('cert-prev');
+  const certNext = document.getElementById('cert-next');
+  const certCounter = document.getElementById('cert-counter');
+  const certStage = document.getElementById('cert-stage');
+  let activeCertIndex = 1; // Start with card 2 centered so both left & right fanned neighbors are immediately visible
+
+  function renderCertCarousel(index) {
+    const total = certCards.length;
+    if (!total) return;
+    activeCertIndex = ((index % total) + total) % total;
+
+    certCards.forEach((card, i) => {
+      let diff = i - activeCertIndex;
+      if (diff > total / 2) diff -= total;
+      if (diff < -total / 2) diff += total;
+
+      if (diff === 0) {
+        card.setAttribute('data-offset', '0');
+        card.setAttribute('aria-hidden', 'false');
+      } else if (diff === -1) {
+        card.setAttribute('data-offset', '-1');
+        card.setAttribute('aria-hidden', 'false');
+      } else if (diff === 1) {
+        card.setAttribute('data-offset', '1');
+        card.setAttribute('aria-hidden', 'false');
+      } else if (diff === -2) {
+        card.setAttribute('data-offset', '-2');
+        card.setAttribute('aria-hidden', 'true');
+      } else if (diff === 2) {
+        card.setAttribute('data-offset', '2');
+        card.setAttribute('aria-hidden', 'true');
+      } else if (diff < -2) {
+        card.setAttribute('data-offset', 'hidden-left');
+        card.setAttribute('aria-hidden', 'true');
+      } else {
+        card.setAttribute('data-offset', 'hidden-right');
+        card.setAttribute('aria-hidden', 'true');
+      }
+    });
+
+    if (certCounter) {
+      const curr = String(activeCertIndex + 1).padStart(2, '0');
+      const tot = String(total).padStart(2, '0');
+      certCounter.textContent = `${curr} / ${tot}`;
+    }
+  }
+
+  if (certPrev) certPrev.addEventListener('click', () => renderCertCarousel(activeCertIndex - 1));
+  if (certNext) certNext.addEventListener('click', () => renderCertCarousel(activeCertIndex + 1));
+
+  certCards.forEach((card, idx) => {
+    card.addEventListener('click', (e) => {
+      if (card.getAttribute('data-offset') !== '0') {
+        e.preventDefault();
+        renderCertCarousel(idx);
+      }
+    });
+  });
+
+  if (certStage) {
+    let touchStartX = 0;
+    certStage.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].clientX;
+    }, { passive: true });
+    certStage.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(dx) > 42) {
+        renderCertCarousel(dx < 0 ? activeCertIndex + 1 : activeCertIndex - 1);
+      }
+    }, { passive: true });
+  }
+
+  renderCertCarousel(activeCertIndex);
+
+  /* ------------------------------------------------------------------------
      6. 3D Stacked Showcase Deck (Video 00:21 - 00:22)
      ------------------------------------------------------------------------ */
   const deckCards = Array.from(document.querySelectorAll('.deck-card'));
@@ -613,6 +691,43 @@ function initPortfolio() {
     });
   });
 
+
+  document.querySelectorAll('[data-cert-zoom]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      const card = btn.closest('.cert-arc-card');
+      if (card && card.getAttribute('data-offset') !== '0') return;
+      e.stopPropagation();
+      const src = btn.getAttribute('data-cert-zoom');
+      const title = btn.getAttribute('data-cert-title') || 'Certificate';
+      const verifyHref = card ? card.querySelector('.cert-verify-link')?.getAttribute('href') : '';
+
+      activeProjectKey = null;
+      lastFocusedTrigger = btn;
+      modalTitle.textContent = title.split(' — ')[0];
+      modalYear.textContent = title.split(' — ')[1] || 'Verified Credential';
+      modalImg.src = src;
+      modalImg.alt = title;
+      modalCaption.textContent = 'Official Coursera Course Certificate';
+      modalSummary.textContent = card ? (card.querySelector('.cert-card-desc')?.textContent || '') : '';
+      modalNote.hidden = true;
+      modalStack.innerHTML = '';
+      modalThumbs.innerHTML = '';
+      modalActions.innerHTML = '';
+      if (verifyHref) {
+        const a = document.createElement('a');
+        a.className = 'btn-primary';
+        a.href = verifyHref;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = 'Verify on Coursera ↗';
+        modalActions.appendChild(a);
+      }
+      modal.hidden = false;
+      document.body.style.overflow = 'hidden';
+      closeBtn.focus();
+    });
+  });
+
   closeBtn.addEventListener('click', closeProjectModal);
 
   modal.addEventListener('click', (event) => {
@@ -622,11 +737,14 @@ function initPortfolio() {
   });
 
   document.addEventListener('keydown', (event) => {
-    if (modal.hidden || !activeProjectKey) return;
-    const project = PROJECTS[activeProjectKey];
+    if (modal.hidden) return;
     if (event.key === 'Escape') {
       closeProjectModal();
-    } else if (event.key === 'ArrowRight') {
+      return;
+    }
+    if (!activeProjectKey) return;
+    const project = PROJECTS[activeProjectKey];
+    if (event.key === 'ArrowRight') {
       renderSlide(project, (activeImageIndex + 1) % project.images.length);
     } else if (event.key === 'ArrowLeft') {
       renderSlide(project, (activeImageIndex - 1 + project.images.length) % project.images.length);
