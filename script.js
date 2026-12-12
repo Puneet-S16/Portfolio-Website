@@ -97,6 +97,7 @@ function clamp(value, min, max) {
 function initPortfolio() {
   initKnightPreloader();
   initCrownParticleHologram();
+  initSkillsBounce();
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   if (!prefersReducedMotion.matches) {
     document.documentElement.classList.add('js-enhanced');
@@ -1323,3 +1324,226 @@ function initCrownParticleHologram() {
   requestAnimationFrame(loop);
 }
 /* === CROWN PARTICLE HOLOGRAM END === */
+
+/* === SKILLS BOUNCE START === */
+function initSkillsBounce() {
+  const skillsSection = document.getElementById('skills');
+  const groups = Array.from(document.querySelectorAll('#skills .skill-group'));
+  if (!skillsSection || !groups.length) return;
+
+  const activeRafs = new WeakMap();
+
+  // Choreographed Google Labs-style apex tumble angles (alternating crisp rigid spins)
+  const apexAngles = [62, -76, 20, -64, 84, -52, 48, -70, 32];
+  const apexHeights = [64, 78, 58, 72, 82, 60, 74, 66, 56];
+  const xDrifts = [-10, 8, -5, 11, -9, 6, -8, 10, -4];
+
+  function easeOutCubic(t) {
+    return 1 - Math.pow(1 - t, 3);
+  }
+
+  function easeInOutQuad(t) {
+    return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  }
+
+  function cancelGroupAnim(group) {
+    const rafId = activeRafs.get(group);
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      activeRafs.delete(group);
+    }
+    group.classList.remove('is-tossing');
+  }
+
+  function resetPills(group) {
+    const pills = Array.from(group.querySelectorAll('.skill-pill'));
+    pills.forEach((pill) => {
+      pill.classList.remove('is-settled');
+      pill.style.opacity = '0';
+      pill.style.transform = '';
+    });
+  }
+
+  function launchGoogleLabsToss(group) {
+    cancelGroupAnim(group);
+    const pills = Array.from(group.querySelectorAll('.skill-pill'));
+    if (!pills.length) return;
+
+    group.classList.add('is-tossing');
+
+    // Real constant-gravity ballistic kinematics (ZERO squash/stretch, pure rigid body)
+    const gravity = 1320; // px/s^2 for crisp weightless apex hang-time
+    const hopDuration = 0.22; // crisp rigid micro-hop on landing
+
+    const states = pills.map((pill, i) => {
+      pill.classList.remove('is-settled');
+      pill.style.opacity = '0';
+
+      const pillWidth = pill.offsetWidth || 90;
+      // Scale tumble angle & arc height slightly for extra-wide pills so they stay crisply framed
+      const widthScale = pillWidth > 140 ? 0.42 : pillWidth > 105 ? 0.68 : 1.0;
+
+      const y0 = 58 + (i % 3) * 9; // launches upward from below resting row
+      const yApex = -(apexHeights[i % apexHeights.length] * (0.62 + 0.38 * widthScale));
+      const hUp = y0 - yApex;
+      const hDown = -yApex;
+      const v0 = -Math.sqrt(2 * gravity * hUp);
+      const tApex = Math.sqrt((2 * hUp) / gravity);
+      const tFall = Math.sqrt((2 * hDown) / gravity);
+      const tLand = tApex + tFall;
+
+      const apexAngle = apexAngles[i % apexAngles.length] * widthScale;
+      const launchAngle = apexAngle * 1.48;
+      const impactTilt = Math.sign(apexAngle || 1) * 4.0;
+
+      return {
+        pill,
+        delay: 0.04 + i * 0.055,
+        y0,
+        v0,
+        tApex,
+        tLand,
+        x0: xDrifts[i % xDrifts.length],
+        launchAngle,
+        apexAngle,
+        impactTilt,
+        done: false
+      };
+    });
+
+    const startTime = performance.now();
+
+    function step(now) {
+      const elapsed = (now - startTime) / 1000;
+      let allDone = true;
+
+      for (let i = 0; i < states.length; i++) {
+        const s = states[i];
+        if (s.done) continue;
+
+        const t = elapsed - s.delay;
+        if (t < 0) {
+          allDone = false;
+          continue;
+        }
+
+        if (t < s.tLand) {
+          allDone = false;
+          // Exact ballistic parabola: rises fast, hangs smoothly at apex, drops straight into slot
+          const y = s.y0 + s.v0 * t + 0.5 * gravity * t * t;
+          const progress = t / s.tLand;
+          const x = s.x0 * (1 - easeOutCubic(progress));
+
+          // Rigid tumble: spins rapidly on launch, slows at apex, unwinds cleanly as it drops
+          let rot;
+          if (t < s.tApex) {
+            const pUp = t / s.tApex;
+            rot = s.launchAngle + (s.apexAngle - s.launchAngle) * easeOutCubic(pUp);
+          } else {
+            const pDown = (t - s.tApex) / (s.tLand - s.tApex);
+            rot = s.apexAngle + (s.impactTilt - s.apexAngle) * easeInOutQuad(pDown);
+          }
+
+          const alpha = Math.min(1, t / 0.085);
+          s.pill.style.opacity = alpha.toFixed(3);
+          s.pill.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+        } else if (t < s.tLand + hopDuration) {
+          allDone = false;
+          // Crisp rigid landing settle (single tiny rigid micro-hop, zero jelly squash)
+          const pHop = (t - s.tLand) / hopDuration;
+          const hopY = -6 * Math.sin(pHop * Math.PI) * (1 - pHop * 0.35);
+          const rot = s.impactTilt * (1 - easeOutCubic(pHop));
+          s.pill.style.opacity = '1';
+          s.pill.style.transform = `translate3d(0px, ${hopY.toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+        } else {
+          s.done = true;
+          s.pill.style.opacity = '1';
+          s.pill.style.transform = '';
+          s.pill.classList.add('is-settled');
+        }
+      }
+
+      if (!allDone) {
+        activeRafs.set(group, requestAnimationFrame(step));
+      } else {
+        activeRafs.delete(group);
+        group.classList.remove('is-tossing');
+      }
+    }
+
+    activeRafs.set(group, requestAnimationFrame(step));
+  }
+
+  function setGroupOpen(group, open) {
+    const btn = group.querySelector('.skill-group-header');
+    if (open) {
+      if (!group.classList.contains('is-open')) {
+        group.classList.add('is-open');
+        if (btn) btn.setAttribute('aria-expanded', 'true');
+        launchGoogleLabsToss(group);
+      }
+    } else {
+      cancelGroupAnim(group);
+      group.classList.remove('is-open');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+      resetPills(group);
+    }
+  }
+
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reducedMotion) {
+    groups.forEach((group) => {
+      const btn = group.querySelector('.skill-group-header');
+      group.classList.add('is-open');
+      if (btn) btn.setAttribute('aria-expanded', 'true');
+      group.querySelectorAll('.skill-pill').forEach((p) => {
+        p.style.opacity = '1';
+        p.classList.add('is-settled');
+      });
+    });
+    return;
+  }
+
+  // Hover opens any closed card immediately with the Google Labs toss; click header toggles open/closed
+  groups.forEach((group) => {
+    const btn = group.querySelector('.skill-group-header');
+
+    group.addEventListener('mouseenter', () => {
+      if (!group.classList.contains('is-open')) {
+        setGroupOpen(group, true);
+      }
+    });
+
+    if (btn) {
+      btn.addEventListener('click', () => {
+        setGroupOpen(group, !group.classList.contains('is-open'));
+      });
+    }
+  });
+
+  // Scroll trigger: starts closed, cascades all 4 cards open with ballistic pill toss when scrolled into view
+  let cascadeTimers = [];
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            cascadeTimers.forEach((id) => clearTimeout(id));
+            cascadeTimers = [];
+            groups.forEach((group, idx) => {
+              const id = window.setTimeout(() => setGroupOpen(group, true), idx * 140);
+              cascadeTimers.push(id);
+            });
+          } else if (entry.boundingClientRect.top > window.innerHeight * 0.9) {
+            cascadeTimers.forEach((id) => clearTimeout(id));
+            cascadeTimers = [];
+            groups.forEach((group) => setGroupOpen(group, false));
+          }
+        });
+      },
+      { threshold: 0.22 }
+    );
+    observer.observe(skillsSection);
+  }
+}
+/* === SKILLS BOUNCE END === */
