@@ -1332,6 +1332,9 @@ function initSkillsBounce() {
   if (!skillsSection || !groups.length) return;
 
   const activeRafs = new WeakMap();
+  const closeTimers = new WeakMap();
+  const hoveredGroups = new WeakSet();
+  const AUTO_CLOSE_MS = 2800; // Auto-close ~2.8s after pills settle (or after mouse leaves)
 
   // Choreographed Google Labs-style apex tumble angles (alternating crisp rigid spins)
   const apexAngles = [62, -76, 20, -64, 84, -52, 48, -70, 32];
@@ -1344,6 +1347,26 @@ function initSkillsBounce() {
 
   function easeInOutQuad(t) {
     return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  }
+
+  function clearAutoClose(group) {
+    const tid = closeTimers.get(group);
+    if (tid) {
+      clearTimeout(tid);
+      closeTimers.delete(group);
+    }
+  }
+
+  function scheduleAutoClose(group, delayMs = AUTO_CLOSE_MS) {
+    clearAutoClose(group);
+    if (hoveredGroups.has(group)) return; // Don't close while user is actively hovering/reading
+    const tid = window.setTimeout(() => {
+      closeTimers.delete(group);
+      if (!hoveredGroups.has(group) && group.classList.contains('is-open')) {
+        setGroupOpen(group, false);
+      }
+    }, delayMs);
+    closeTimers.set(group, tid);
   }
 
   function cancelGroupAnim(group) {
@@ -1380,10 +1403,9 @@ function initSkillsBounce() {
       pill.style.opacity = '0';
 
       const pillWidth = pill.offsetWidth || 90;
-      // Scale tumble angle & arc height slightly for extra-wide pills so they stay crisply framed
       const widthScale = pillWidth > 140 ? 0.42 : pillWidth > 105 ? 0.68 : 1.0;
 
-      const y0 = 58 + (i % 3) * 9; // launches upward from below resting row
+      const y0 = 58 + (i % 3) * 9;
       const yApex = -(apexHeights[i % apexHeights.length] * (0.62 + 0.38 * widthScale));
       const hUp = y0 - yApex;
       const hDown = -yApex;
@@ -1429,12 +1451,10 @@ function initSkillsBounce() {
 
         if (t < s.tLand) {
           allDone = false;
-          // Exact ballistic parabola: rises fast, hangs smoothly at apex, drops straight into slot
           const y = s.y0 + s.v0 * t + 0.5 * gravity * t * t;
           const progress = t / s.tLand;
           const x = s.x0 * (1 - easeOutCubic(progress));
 
-          // Rigid tumble: spins rapidly on launch, slows at apex, unwinds cleanly as it drops
           let rot;
           if (t < s.tApex) {
             const pUp = t / s.tApex;
@@ -1449,7 +1469,6 @@ function initSkillsBounce() {
           s.pill.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg)`;
         } else if (t < s.tLand + hopDuration) {
           allDone = false;
-          // Crisp rigid landing settle (single tiny rigid micro-hop, zero jelly squash)
           const pHop = (t - s.tLand) / hopDuration;
           const hopY = -6 * Math.sin(pHop * Math.PI) * (1 - pHop * 0.35);
           const rot = s.impactTilt * (1 - easeOutCubic(pHop));
@@ -1468,14 +1487,25 @@ function initSkillsBounce() {
       } else {
         activeRafs.delete(group);
         group.classList.remove('is-tossing');
+        // Start auto-close countdown once pills have cleanly landed
+        scheduleAutoClose(group, AUTO_CLOSE_MS);
       }
     }
 
     activeRafs.set(group, requestAnimationFrame(step));
   }
 
+  const resetTimers = new WeakMap();
+
   function setGroupOpen(group, open) {
     const btn = group.querySelector('.skill-group-header');
+    clearAutoClose(group);
+    const pendingReset = resetTimers.get(group);
+    if (pendingReset) {
+      clearTimeout(pendingReset);
+      resetTimers.delete(group);
+    }
+
     if (open) {
       if (!group.classList.contains('is-open')) {
         group.classList.add('is-open');
@@ -1486,7 +1516,14 @@ function initSkillsBounce() {
       cancelGroupAnim(group);
       group.classList.remove('is-open');
       if (btn) btn.setAttribute('aria-expanded', 'false');
-      resetPills(group);
+      // Let .skill-pills fade and tuck smoothly with the 440ms drawer collapse before resetting inline styles
+      const rid = window.setTimeout(() => {
+        resetTimers.delete(group);
+        if (!group.classList.contains('is-open')) {
+          resetPills(group);
+        }
+      }, 450);
+      resetTimers.set(group, rid);
     }
   }
 
@@ -1504,13 +1541,22 @@ function initSkillsBounce() {
     return;
   }
 
-  // Hover opens any closed card immediately with the Google Labs toss; click header toggles open/closed
+  // Hover opens any closed card & pauses auto-close while reading; mouseleave starts 2.5s close timer
   groups.forEach((group) => {
     const btn = group.querySelector('.skill-group-header');
 
     group.addEventListener('mouseenter', () => {
+      hoveredGroups.add(group);
+      clearAutoClose(group);
       if (!group.classList.contains('is-open')) {
         setGroupOpen(group, true);
+      }
+    });
+
+    group.addEventListener('mouseleave', () => {
+      hoveredGroups.delete(group);
+      if (group.classList.contains('is-open') && !group.classList.contains('is-tossing')) {
+        scheduleAutoClose(group, 2500);
       }
     });
 
@@ -1521,7 +1567,7 @@ function initSkillsBounce() {
     }
   });
 
-  // Scroll trigger: starts closed, cascades all 4 cards open with ballistic pill toss when scrolled into view
+  // Scroll trigger: starts closed, cascades open when scrolled into view, then auto-closes after ~2.8s
   let cascadeTimers = [];
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(
@@ -1534,7 +1580,7 @@ function initSkillsBounce() {
               const id = window.setTimeout(() => setGroupOpen(group, true), idx * 140);
               cascadeTimers.push(id);
             });
-          } else if (entry.boundingClientRect.top > window.innerHeight * 0.9) {
+          } else if (entry.boundingClientRect.top > window.innerHeight * 0.9 || entry.boundingClientRect.bottom < 0) {
             cascadeTimers.forEach((id) => clearTimeout(id));
             cascadeTimers = [];
             groups.forEach((group) => setGroupOpen(group, false));

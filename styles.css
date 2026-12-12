@@ -1380,23 +1380,19 @@ button {
 
 .skill-group {
   position: relative;
-  padding: 1.25rem 1.5rem;
+  padding: 1.35rem 1.5rem;
   border: 1px solid rgba(17, 17, 17, 0.18);
   border-radius: var(--radius-card);
   background-color: var(--canvas);
   display: flex;
   flex-direction: column;
   will-change: transform;
-  transition: border-color 220ms ease, padding 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: border-color 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .skill-group:hover,
 .skill-group.is-open {
   border-color: var(--ink);
-}
-
-.skill-group.is-open {
-  padding: 1.45rem 1.5rem 1.6rem;
 }
 
 .skill-group.is-tossing {
@@ -1448,7 +1444,10 @@ button {
   font-size: 0.95rem;
   line-height: 1;
   color: var(--ink);
-  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms ease, border-color 180ms ease;
+  transition:
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 280ms ease,
+    border-color 280ms ease;
 }
 
 .skill-group.is-open .skill-toggle-icon {
@@ -1460,26 +1459,35 @@ button {
 .skill-pills-wrap {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 360ms cubic-bezier(0.16, 1, 0.3, 1), margin-top 300ms ease;
   margin-top: 0;
+  transition:
+    grid-template-rows 440ms cubic-bezier(0.22, 1, 0.36, 1),
+    margin-top 440ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .skill-group.is-open .skill-pills-wrap {
   grid-template-rows: 1fr;
-  margin-top: 1.1rem;
+  margin-top: 1rem;
 }
 
 .skill-pills-inner {
+  min-height: 0;
   overflow: hidden;
   padding-top: 0;
   border-top: 1px solid transparent;
-  transition: padding-top 300ms ease, border-color 220ms ease;
+  transition:
+    padding-top 440ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .skill-group.is-open .skill-pills-inner {
-  overflow: visible;
   padding-top: 1rem;
   border-top-color: rgba(17, 17, 17, 0.12);
+}
+
+/* Allow unclipped upward parabolic arcs only while actively tossing */
+.skill-group.is-open.is-tossing .skill-pills-inner {
+  overflow: visible;
 }
 
 .skill-pills {
@@ -1489,6 +1497,17 @@ button {
   padding-block: 0.25rem;
   position: relative;
   z-index: 2;
+  opacity: 0;
+  transform: translate3d(0, -6px, 0);
+  transition:
+    opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.skill-group.is-open .skill-pills {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 120ms ease, transform 120ms ease;
 }
 
 .skill-pill {
