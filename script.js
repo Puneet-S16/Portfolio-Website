@@ -95,6 +95,8 @@ function clamp(value, min, max) {
 }
 
 function initPortfolio() {
+  initKnightPreloader();
+  initCrownParticleHologram();
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   if (!prefersReducedMotion.matches) {
     document.documentElement.classList.add('js-enhanced');
@@ -132,45 +134,47 @@ function initPortfolio() {
   const blobNodes = Array.from(document.querySelectorAll('.liquid-blob'));
 
   if (introCard && liquidMask && blobNodes.length) {
-    let pointerActive = false;
     let targetX = -300;
     let targetY = -300;
     let prevX = -300;
     let prevY = -300;
     let velocity = 0;
+    let pointerActive = false;
+    let lastPointerMove = 0;
+    let initialized = false;
 
-    // 7 staggered blobs for fluid mercury/liquid stretch & trail
-    const baseRadii = [118, 96, 80, 68, 56, 46, 36];
-    const followSpeeds = [0.24, 0.17, 0.13, 0.10, 0.08, 0.065, 0.05];
-    const blobs = blobNodes.map((_, i) => ({
-      x: -300,
-      y: -300,
-      r: 0,
-      baseR: baseRadii[i] || 40,
-      speed: followSpeeds[i] || 0.08
-    }));
+    // 7 staggered blobs for fluid mercury/liquid droplet stretch & trail
+    const blobs = [
+      { x: -300, y: -300, r: 0, baseR: 138, speed: 0.28 },
+      { x: -300, y: -300, r: 0, baseR: 112, speed: 0.19 },
+      { x: -300, y: -300, r: 0, baseR: 94,  speed: 0.14 },
+      { x: -300, y: -300, r: 0, baseR: 78,  speed: 0.11 },
+      { x: -300, y: -300, r: 0, baseR: 62,  speed: 0.085 },
+      { x: -300, y: -300, r: 0, baseR: 48,  speed: 0.068 },
+      { x: -300, y: -300, r: 0, baseR: 34,  speed: 0.052 }
+    ];
 
-    function syncMaskSize() {
+    function syncMaskBox() {
       const rect = introCard.getBoundingClientRect();
       liquidMask.setAttribute('width', String(Math.ceil(rect.width)));
       liquidMask.setAttribute('height', String(Math.ceil(rect.height)));
     }
-    syncMaskSize();
-    window.addEventListener('resize', syncMaskSize, { passive: true });
+    syncMaskBox();
+    window.addEventListener('resize', syncMaskBox);
 
     function setPointer(clientX, clientY) {
       if (prefersReducedMotion.matches) return;
       const rect = introCard.getBoundingClientRect();
-      const x = clientX - rect.left;
-      const y = clientY - rect.top;
-      if (!pointerActive) {
-        blobs.forEach((b) => { b.x = x; b.y = y; });
-        prevX = x;
-        prevY = y;
+      targetX = clamp(clientX - rect.left, 0, rect.width);
+      targetY = clamp(clientY - rect.top, 0, rect.height);
+      if (!initialized) {
+        blobs.forEach((b) => { b.x = targetX; b.y = targetY; });
+        prevX = targetX;
+        prevY = targetY;
+        initialized = true;
       }
-      targetX = x;
-      targetY = y;
       pointerActive = true;
+      lastPointerMove = performance.now();
     }
 
     introCard.addEventListener('pointermove', (e) => setPointer(e.clientX, e.clientY));
@@ -185,44 +189,110 @@ function initPortfolio() {
     introCard.addEventListener('blur', () => { pointerActive = false; });
 
     let timeTick = 0;
-    function animateLiquid() {
-      timeTick += 0.045;
-      const dx = targetX - prevX;
-      const dy = targetY - prevY;
-      const speed = Math.hypot(dx, dy);
-      velocity += (clamp(speed, 0, 55) - velocity) * 0.16;
-      prevX = targetX;
-      prevY = targetY;
+    let orbitAngle = 0;
 
-      const isMobile = window.innerWidth <= 768;
-      const scaleFactor = isMobile ? 0.68 : 1;
+    function animateLiquid(now) {
+      if (prefersReducedMotion.matches) return;
 
-      for (let i = 0; i < blobs.length; i++) {
-        const b = blobs[i];
-        const leaderX = i === 0 ? targetX : blobs[i - 1].x;
-        const leaderY = i === 0 ? targetY : blobs[i - 1].y;
+      const preloaderActive = document.body.classList.contains('preloader-active');
+      const rect = introCard.getBoundingClientRect();
+      const inView = rect.bottom > -40 && rect.top < window.innerHeight + 40;
 
-        // Organic fluid wobble so the silhouette feels liquid even when pausing
-        const wobbleX = pointerActive ? Math.cos(timeTick * (1.1 + i * 0.18) + i * 1.4) * (10 + i * 3) : 0;
-        const wobbleY = pointerActive ? Math.sin(timeTick * (1.3 + i * 0.15) + i * 1.1) * (10 + i * 3) : 0;
+      if (!preloaderActive && inView) {
+        timeTick += 0.045;
+        const idleMs = now - lastPointerMove;
+        const isUserDriving = pointerActive && idleMs < 1400;
 
-        b.x += (leaderX + wobbleX - b.x) * b.speed;
-        b.y += (leaderY + wobbleY - b.y) * b.speed;
+        // Automatic fluid SPLASH sweep (One End -> Middle -> Other End, matching reference video!)
+        // Uses the EXACT same 7 gooey liquid metaball droplets as the mouse pointer!
+        let splashScale = 1;
+        let splashActive = true;
+        if (!isUserDriving) {
+          const cycleSec = 8.8;
+          const splashSec = 3.2; // fluid splash across screen, then ~1.25s calm rest
+          const elapsed = now / 1000;
+          const cycleIndex = Math.floor(elapsed / cycleSec);
+          const inCycle = elapsed % cycleSec;
 
-        const targetR = pointerActive
-          ? (b.baseR + (i === 0 ? velocity * 0.65 : velocity * 0.35)) * scaleFactor
-          : 0;
-        b.r += (targetR - b.r) * (pointerActive ? 0.18 : 0.14);
+          if (inCycle < splashSec) {
+            const p = clamp(inCycle / splashSec, 0, 1);
+            // Smooth cubic S-curve: enters swiftly from edge, lingers lushly in the middle, splashes out the far end
+            const eased = p < 0.5
+              ? 4 * p * p * p
+              : 1 - Math.pow(-2 * p + 2, 3) / 2;
 
-        const node = blobNodes[i];
-        node.setAttribute('cx', b.x.toFixed(1));
-        node.setAttribute('cy', b.y.toFixed(1));
-        node.setAttribute('r', Math.max(0, b.r).toFixed(1));
+            const leftToRight = (cycleIndex % 2 === 0);
+            const xNorm = leftToRight ? (-0.12 + eased * 1.24) : (1.12 - eased * 1.24);
+
+            // Alternate between visor/crown band and collar/armor band with a subtle organic arc across the middle
+            const baseY = (cycleIndex % 2 === 0) ? 0.50 : 0.34;
+            const arcDip = Math.sin(p * Math.PI) * (leftToRight ? -0.07 : 0.06);
+            const yNorm = baseY + arcDip;
+
+            targetX = rect.width * xNorm;
+            targetY = rect.height * yNorm;
+
+            // Swells into a wide liquid splash across the center, tapers cleanly as it enters/exits edges
+            const envelope = Math.sin(p * Math.PI);
+            splashScale = 0.16 + Math.pow(envelope, 0.72) * 0.44;
+
+            if (!initialized) {
+              blobs.forEach((b) => { b.x = targetX; b.y = targetY; });
+              prevX = targetX;
+              prevY = targetY;
+              initialized = true;
+            }
+          } else {
+            // Calm beat between splashes so PS + beating hologram crown shine cleanly
+            splashActive = false;
+            splashScale = 0;
+            // Pre-position off the next entry edge while invisible so next splash sweeps in cleanly
+            const nextLeftToRight = ((cycleIndex + 1) % 2 === 0);
+            const nextX = rect.width * (nextLeftToRight ? -0.14 : 1.14);
+            const nextY = rect.height * (nextLeftToRight ? 0.50 : 0.34);
+            targetX = nextX;
+            targetY = nextY;
+            if (blobs[0].r < 2) {
+              blobs.forEach((b) => { b.x = nextX; b.y = nextY; });
+              prevX = nextX;
+              prevY = nextY;
+            }
+          }
+        }
+
+        const dx = targetX - prevX;
+        const dy = targetY - prevY;
+        const speed = Math.hypot(dx, dy);
+        velocity += (clamp(speed, 0, 62) - velocity) * 0.18;
+        prevX = targetX;
+        prevY = targetY;
+
+        const isMobile = window.innerWidth <= 768;
+        const scaleFactor = (isMobile ? 0.68 : 1) * (isUserDriving ? 1 : splashScale);
+
+        for (let i = 0; i < blobs.length; i++) {
+          const b = blobs[i];
+          const leaderX = i === 0 ? targetX : blobs[i - 1].x;
+          const leaderY = i === 0 ? targetY : blobs[i - 1].y;
+
+          const activeWobble = isUserDriving || splashActive;
+          const wobbleX = activeWobble ? Math.cos(timeTick * (1.2 + i * 0.2) + i * 1.4) * (12 + i * 3.5) : 0;
+          const wobbleY = activeWobble ? Math.sin(timeTick * (1.4 + i * 0.16) + i * 1.1) * (12 + i * 3.5) : 0;
+
+          b.x += (leaderX + wobbleX - b.x) * b.speed;
+          b.y += (leaderY + wobbleY - b.y) * b.speed;
+
+          const targetR = (b.baseR + (i === 0 ? velocity * 0.72 : velocity * 0.42)) * scaleFactor;
+          b.r += (targetR - b.r) * (scaleFactor > 0 ? 0.2 : 0.24);
+
+          const node = blobNodes[i];
+          node.setAttribute('cx', b.x.toFixed(1));
+          node.setAttribute('cy', b.y.toFixed(1));
+          node.setAttribute('r', Math.max(0, b.r).toFixed(1));
+        }
       }
 
-      if (!prefersReducedMotion.matches) {
-        window.requestAnimationFrame(animateLiquid);
-      }
+      window.requestAnimationFrame(animateLiquid);
     }
 
     if (!prefersReducedMotion.matches) {
@@ -753,3 +823,503 @@ function initPortfolio() {
 }
 
 document.addEventListener('DOMContentLoaded', initPortfolio);
+
+/* === KNIGHT PRELOADER JS START === */
+function initKnightPreloader() {
+  const preloader = document.getElementById('knight-preloader');
+  const video = document.getElementById('knight-intro-video');
+  const veilCanvas = document.getElementById('knight-veil-canvas');
+  const sparkCanvas = document.getElementById('knight-spark-canvas');
+  const skipBtn = document.getElementById('knight-skip-btn');
+  const soundBtn = document.getElementById('knight-sound-btn');
+
+  if (!preloader || !video || !veilCanvas || !sparkCanvas) {
+    document.body.classList.remove('preloader-active');
+    return;
+  }
+
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reducedMotion) {
+    preloader.classList.add('is-done');
+    preloader.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('preloader-active');
+    try { video.pause(); } catch (_) {}
+    return;
+  }
+
+  const vctx = veilCanvas.getContext('2d');
+  const sctx = sparkCanvas.getContext('2d');
+  if (!vctx || !sctx) {
+    preloader.classList.add('is-done');
+    document.body.classList.remove('preloader-active');
+    return;
+  }
+
+  const ARC_START = 2.22;
+  const SLASH_IMPACT = 2.52;
+  const ARC_END = 2.66;
+  const OPEN_END = 3.50;
+  const VID_ASPECT = 540 / 910;
+
+  let slashed = false;
+  let fading = false;
+  let finished = false;
+  let skipMode = false;
+  let skipStart = 0;
+  let rafId = null;
+  let fallbackTimer = null;
+  let cw = window.innerWidth;
+  let ch = window.innerHeight;
+  let drawRect = { x: 0, y: 0, w: 540, h: 910 };
+  let maxOpenStroke = 2200;
+  let arcPoints = [];
+  let lastArcIdx = 0;
+  const startWall = performance.now();
+
+  function createSparkSprite(coreColor, midColor, isStar) {
+    const c = document.createElement('canvas');
+    c.width = 32;
+    c.height = 32;
+    const g = c.getContext('2d');
+    const grad = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+    grad.addColorStop(0, coreColor);
+    grad.addColorStop(0.35, midColor);
+    grad.addColorStop(1, 'rgba(57, 255, 116, 0)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 32, 32);
+
+    if (isStar) {
+      g.fillStyle = '#F6FFD1';
+      g.beginPath();
+      g.moveTo(16, 3);
+      g.quadraticCurveTo(16, 16, 29, 16);
+      g.quadraticCurveTo(16, 16, 16, 29);
+      g.quadraticCurveTo(16, 16, 3, 16);
+      g.quadraticCurveTo(16, 16, 16, 3);
+      g.fill();
+    }
+    return c;
+  }
+
+  const SPRITES = [
+    createSparkSprite('#F7FFD4', 'rgba(209, 255, 0, 0.85)', true),
+    createSparkSprite('#E0FFEC', 'rgba(57, 255, 116, 0.85)', true),
+    createSparkSprite('#EEFFB8', 'rgba(130, 255, 70, 0.78)', false)
+  ];
+
+  function evalCubic(p0, p1, p2, p3, t) {
+    const u = 1 - t;
+    const tt = t * t, uu = u * u;
+    return (uu * u) * p0 + 3 * uu * t * p1 + 3 * u * tt * p2 + (tt * t) * p3;
+  }
+
+  function resizeCanvases() {
+    cw = window.innerWidth;
+    ch = window.innerHeight;
+    maxOpenStroke = Math.hypot(cw, ch) * 1.48;
+
+    veilCanvas.width = cw;
+    veilCanvas.height = ch;
+    sparkCanvas.width = cw;
+    sparkCanvas.height = ch;
+
+    // Fit knight cleanly full-height on desktop & full-width on narrow mobile
+    let vh = ch * 1.02;
+    let vw = vh * VID_ASPECT;
+    if (cw / ch < 0.6) {
+      vw = cw * 1.06;
+      vh = vw / VID_ASPECT;
+    }
+    const vx = (cw - vw) * 0.5;
+    const vy = (ch - vh) * 0.5;
+    drawRect = { x: vx, y: vy, w: vw, h: vh };
+
+    const x0 = vx + 0.04 * vw, y0 = vy + 0.115 * vh;
+    const c1x = vx + 0.48 * vw, c1y = vy + 0.03 * vh;
+    const c2x = vx + 0.98 * vw, c2y = vy + 0.12 * vh;
+    const x1 = vx + 0.94 * vw, y1 = vy + 0.32 * vh;
+    const c3x = vx + 0.90 * vw, c3y = vy + 0.50 * vh;
+    const c4x = vx + 0.52 * vw, c4y = vy + 0.68 * vh;
+    const x2 = vx + 0.02 * vw, y2 = vy + 0.79 * vh;
+
+    arcPoints = [];
+    const half = 32;
+    for (let i = 0; i <= half; i++) {
+      const f = i / half;
+      arcPoints.push({
+        x: evalCubic(x0, c1x, c2x, x1, f),
+        y: evalCubic(y0, c1y, c2y, y1, f)
+      });
+    }
+    for (let i = 1; i <= half; i++) {
+      const f = i / half;
+      arcPoints.push({
+        x: evalCubic(x1, c3x, c4x, x2, f),
+        y: evalCubic(y1, c3y, c4y, y2, f)
+      });
+    }
+  }
+
+  resizeCanvases();
+  window.addEventListener('resize', resizeCanvases);
+
+  const sparks = [];
+  for (let i = 0; i < 24; i++) {
+    sparks.push({
+      x: Math.random() * cw,
+      y: Math.random() * ch,
+      vx: (Math.random() - 0.5) * 0.4,
+      vy: -(0.35 + Math.random() * 0.75),
+      size: 6 + Math.random() * 10,
+      life: Math.random(),
+      decay: 0.003 + Math.random() * 0.005,
+      sprite: SPRITES[i % SPRITES.length],
+      burst: false
+    });
+  }
+
+  function spawnArcSparks(fromIdx, toIdx, count, spread, speedScale) {
+    if (!arcPoints.length) return;
+    const maxI = arcPoints.length - 1;
+    for (let i = 0; i < count; i++) {
+      const idx = Math.min(maxI, Math.max(0, Math.floor(fromIdx + Math.random() * Math.max(1, toIdx - fromIdx))));
+      const pt = arcPoints[idx];
+      const angle = Math.random() * Math.PI * 2;
+      const speed = (1.6 + Math.random() * 6.5) * speedScale;
+      sparks.push({
+        x: pt.x + (Math.random() - 0.5) * spread,
+        y: pt.y + (Math.random() - 0.5) * spread,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 0.8,
+        size: 10 + Math.random() * 18,
+        life: 0.9 + Math.random() * 0.2,
+        decay: 0.018 + Math.random() * 0.022,
+        sprite: SPRITES[Math.floor(Math.random() * SPRITES.length)],
+        burst: true
+      });
+    }
+    if (sparks.length > 140) {
+      sparks.splice(24, sparks.length - 140);
+    }
+  }
+
+  function strokeCurve(ctx, endIdx) {
+    if (endIdx < 1 || !arcPoints.length) return;
+    ctx.beginPath();
+    ctx.moveTo(arcPoints[0].x, arcPoints[0].y);
+    for (let i = 1; i <= endIdx; i++) {
+      ctx.lineTo(arcPoints[i].x, arcPoints[i].y);
+    }
+    ctx.stroke();
+  }
+
+  function triggerSlashImpact() {
+    if (slashed) return;
+    slashed = true;
+    preloader.classList.add('is-slashing');
+    document.body.classList.add('portfolio-jolt');
+    spawnArcSparks(0, arcPoints.length - 1, 65, 34, 1.35);
+    window.setTimeout(() => {
+      document.body.classList.remove('portfolio-jolt');
+    }, 460);
+  }
+
+  function finishPreloader() {
+    if (finished) return;
+    finished = true;
+    if (rafId) cancelAnimationFrame(rafId);
+    if (fallbackTimer) clearTimeout(fallbackTimer);
+    window.removeEventListener('resize', resizeCanvases);
+    window.removeEventListener('keydown', handleKeySkip);
+    try { video.pause(); } catch (_) {}
+    document.body.classList.remove('preloader-active', 'portfolio-jolt');
+    preloader.classList.add('is-done');
+    preloader.setAttribute('aria-hidden', 'true');
+  }
+
+  function startSkip() {
+    if (finished || skipMode) return;
+    skipMode = true;
+    skipStart = performance.now();
+    if (!slashed) triggerSlashImpact();
+  }
+
+  function handleKeySkip(e) {
+    if (finished) return;
+    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      startSkip();
+    }
+  }
+  window.addEventListener('keydown', handleKeySkip);
+  if (skipBtn) skipBtn.addEventListener('click', startSkip);
+
+  if (soundBtn) {
+    soundBtn.addEventListener('click', () => {
+      video.muted = !video.muted;
+      soundBtn.setAttribute('aria-pressed', String(!video.muted));
+      soundBtn.textContent = video.muted ? 'Sound' : 'Sound: On';
+    });
+  }
+
+  video.addEventListener('ended', () => {
+    if (!finished) finishPreloader();
+  });
+  video.addEventListener('error', () => {
+    finishPreloader();
+  });
+
+  const playPromise = video.play();
+  if (playPromise && typeof playPromise.catch === 'function') {
+    playPromise.catch(() => {});
+  }
+
+  function tick() {
+    if (finished) return;
+
+    let t;
+    if (skipMode) {
+      const dt = (performance.now() - skipStart) / 1000;
+      t = ARC_START + (dt / 0.48) * (OPEN_END - ARC_START + 0.12);
+    } else {
+      const elapsedWall = (performance.now() - startWall) / 1000;
+      t = (video.currentTime > 0.02) ? video.currentTime : elapsedWall;
+    }
+
+    // 1. Paint unified full-screen black veil + knight video frame onto ONE canvas (zero 9:16 seam!)
+    vctx.globalCompositeOperation = 'source-over';
+    vctx.fillStyle = '#000000';
+    vctx.fillRect(0, 0, cw, ch);
+
+    if (video.readyState >= 2) {
+      vctx.drawImage(video, drawRect.x, drawRect.y, drawRect.w, drawRect.h);
+    }
+
+    sctx.clearRect(0, 0, cw, ch);
+
+    if (t >= ARC_START) {
+      const arcProgress = Math.max(0, Math.min(1, (t - ARC_START) / (ARC_END - ARC_START)));
+      const easedArc = 1 - Math.pow(1 - arcProgress, 2.1);
+      const maxIdx = arcPoints.length - 1;
+      const tipIdx = Math.min(maxIdx, Math.max(1, Math.floor(easedArc * maxIdx)));
+
+      let cutWidth = 18 + easedArc * 24;
+      let glowAlpha = 0.85 * Math.min(1, arcProgress * 3);
+      let openProgress = 0;
+
+      if (t >= ARC_END) {
+        openProgress = Math.max(0, Math.min(1, (t - ARC_END) / (OPEN_END - ARC_END)));
+        const easedOpen = openProgress < 0.5
+          ? 4 * openProgress * openProgress * openProgress
+          : 1 - Math.pow(-2 * openProgress + 2, 3) / 2;
+
+        cutWidth = 42 + easedOpen * maxOpenStroke;
+        glowAlpha = Math.max(0, 0.85 - openProgress * 1.35);
+
+        if (openProgress < 0.5) {
+          spawnArcSparks(0, maxIdx, 4, 36 + easedOpen * 220, 1.05);
+        }
+        if (openProgress > 0.25 && !fading) {
+          fading = true;
+          preloader.classList.add('is-fading');
+          document.body.classList.remove('preloader-active');
+        }
+        if (openProgress >= 1) {
+          finishPreloader();
+          return;
+        }
+      } else if (tipIdx > lastArcIdx) {
+        spawnArcSparks(lastArcIdx, tipIdx, 10, 22, 0.85);
+        lastArcIdx = tipIdx;
+      }
+
+      // 2. Curved destination-out cuts through BOTH black veil AND knight together -> portfolio shines through cleanly!
+      vctx.globalCompositeOperation = 'destination-out';
+      vctx.lineCap = 'round';
+      vctx.lineJoin = 'round';
+      vctx.strokeStyle = '#000000';
+      vctx.lineWidth = cutWidth;
+      strokeCurve(vctx, tipIdx);
+
+      // 3. Magical neon-green glowing energy aura along the curved slash
+      if (glowAlpha > 0.02) {
+        sctx.save();
+        sctx.globalCompositeOperation = 'lighter';
+        sctx.lineCap = 'round';
+        sctx.lineJoin = 'round';
+
+        sctx.strokeStyle = `rgba(57, 255, 116, ${(glowAlpha * 0.26).toFixed(3)})`;
+        sctx.lineWidth = Math.min(72, 24 + openProgress * 44);
+        strokeCurve(sctx, tipIdx);
+
+        sctx.strokeStyle = `rgba(209, 255, 0, ${(glowAlpha * 0.65).toFixed(3)})`;
+        sctx.lineWidth = Math.min(26, 10 + openProgress * 14);
+        strokeCurve(sctx, tipIdx);
+
+        sctx.strokeStyle = `rgba(244, 255, 200, ${(glowAlpha * 0.85).toFixed(3)})`;
+        sctx.lineWidth = 3.5;
+        strokeCurve(sctx, tipIdx);
+        sctx.restore();
+      }
+    }
+
+    if (t >= SLASH_IMPACT && !slashed) {
+      triggerSlashImpact();
+    }
+
+    // 4. Pre-baked glowing neon-green star-sparks
+    sctx.save();
+    sctx.globalCompositeOperation = 'lighter';
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const p = sparks[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.burst) {
+        p.vx *= 0.955;
+        p.vy = p.vy * 0.955 + 0.04;
+        p.life -= p.decay;
+        if (p.life <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+      } else {
+        p.life -= p.decay;
+        if (p.life <= 0 || p.y < -20) {
+          p.x = Math.random() * cw;
+          p.y = ch + 12;
+          p.life = 0.55 + Math.random() * 0.45;
+        }
+      }
+      sctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+      const half = p.size * 0.5;
+      sctx.drawImage(p.sprite, p.x - half, p.y - half, p.size, p.size);
+    }
+    sctx.restore();
+
+    rafId = requestAnimationFrame(tick);
+  }
+  rafId = requestAnimationFrame(tick);
+
+  fallbackTimer = window.setTimeout(() => {
+    if (!finished) finishPreloader();
+  }, 5400);
+}
+/* === KNIGHT PRELOADER JS END === */
+
+/* === CROWN PARTICLE HOLOGRAM START === */
+function initCrownParticleHologram() {
+  const canvas = document.getElementById('intro-crown-canvas');
+  const sourceImg = document.getElementById('intro-crown-source');
+  const introCard = document.getElementById('intro-blueprint-card');
+  if (!canvas || !sourceImg || !introCard) return;
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reducedMotion) return;
+
+  const CW = 600;
+  const CH = 450;
+  canvas.width = CW;
+  canvas.height = CH;
+
+  let particles = [];
+  let built = false;
+
+  function buildParticlesFromCrown() {
+    if (built || !sourceImg.naturalWidth) return;
+    built = true;
+
+    const sw = 180;
+    const sh = 135;
+    const off = document.createElement('canvas');
+    off.width = sw;
+    off.height = sh;
+    const octx = off.getContext('2d');
+    if (!octx) return;
+
+    octx.drawImage(sourceImg, 0, 0, sw, sh);
+    let data;
+    try {
+      data = octx.getImageData(0, 0, sw, sh).data;
+    } catch (_) {
+      return;
+    }
+
+    const scaleX = CW / sw;
+    const scaleY = CH / sh;
+    particles = [];
+
+    for (let y = 0; y < sh; y += 3) {
+      for (let x = 0; x < sw; x += 3) {
+        const idx = (y * sw + x) * 4;
+        const r = data[idx], g = data[idx + 1], b = data[idx + 2], a = data[idx + 3];
+        const lum = Math.max(r, g, b);
+        if (a < 60 || lum < 95) continue;
+        // Keep ~260 crisp luminous accent sparkles right on the 3D crown's spires & filigree
+        if (Math.random() < 0.62) continue;
+
+        particles.push({
+          tx: x * scaleX + (Math.random() - 0.5) * 3,
+          ty: y * scaleY + (Math.random() - 0.5) * 3,
+          size: lum > 185 ? 2.6 : 1.7,
+          phase: Math.random() * Math.PI * 2,
+          driftAmp: 3 + Math.random() * 6,
+          color: (g > b + 15 || Math.random() < 0.45) ? '#D1FF00' : '#F5F5F0'
+        });
+      }
+    }
+  }
+
+  function drawFrame(sec) {
+    if (!particles.length) return;
+    ctx.clearRect(0, 0, CW, CH);
+
+    // Synced to the exact 3.6s top-to-bottom holographic beat sweep!
+    const CYCLE = 3.6;
+    const p = (sec % CYCLE) / CYCLE;
+    const waveY = -40 + Math.min(1, p / 0.80) * (CH + 90);
+    const waveActive = p < 0.86;
+
+    ctx.save();
+    for (let i = 0; i < particles.length; i++) {
+      const pt = particles[i];
+      const distY = Math.abs(pt.ty - waveY);
+      const waveHit = waveActive ? Math.exp(-Math.pow(distY / 58, 2)) : 0;
+
+      // Faint ambient shimmer + bright particle spark burst as the top-to-bottom beat passes!
+      const twinkle = 0.55 + 0.45 * Math.sin(sec * 4.8 + pt.phase);
+      const alpha = (0.08 + waveHit * 0.82) * twinkle;
+      if (alpha < 0.04) continue;
+
+      const ox = Math.cos(sec * 2.2 + pt.phase) * (1.2 + waveHit * pt.driftAmp);
+      const oy = Math.sin(sec * 2.5 + pt.phase) * 1.4 - waveHit * 4.5;
+
+      ctx.globalAlpha = Math.min(0.95, alpha);
+      ctx.fillStyle = pt.color;
+      const sz = pt.size * (0.85 + waveHit * 0.55);
+      ctx.fillRect(pt.tx + ox, pt.ty + oy, sz, sz);
+    }
+    ctx.restore();
+  }
+
+  if (sourceImg.complete && sourceImg.naturalWidth) {
+    buildParticlesFromCrown();
+  } else {
+    sourceImg.addEventListener('load', buildParticlesFromCrown, { once: true });
+  }
+
+  const t0 = performance.now();
+  function loop(now) {
+    const preloaderActive = document.body.classList.contains('preloader-active');
+    const rect = introCard.getBoundingClientRect();
+    const inView = rect.bottom > -40 && rect.top < window.innerHeight + 40;
+    if (!preloaderActive && inView && built) {
+      drawFrame((now - t0) / 1000);
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
+/* === CROWN PARTICLE HOLOGRAM END === */
